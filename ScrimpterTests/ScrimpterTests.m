@@ -448,4 +448,197 @@
     XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
 }
 
+#pragma mark - Regression: control flow
+
+- (void)testWhileLoop {
+    __autoreleasing NSError *error = nil;
+    NSString *script = @"var i = 0; while i < 5 do { i = i + 1; } return i;";
+    BOOL success = [self testScript:script forValue:@(5) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testWhileLoopNeverRuns {
+    __autoreleasing NSError *error = nil;
+    NSString *script = @"var i = 0; while i < 0 do { i = i + 1; } return i;";
+    BOOL success = [self testScript:script forValue:@(0) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testNestedWhileLoop {
+    __autoreleasing NSError *error = nil;
+    NSString *script = @"var i = 0; var n = 0; "
+                       @"while i < 3 do { var j = 0; "
+                       @"  while j < 2 do { j = j + 1; n = n + 1; } "
+                       @"  i = i + 1; } return n;";
+    BOOL success = [self testScript:script forValue:@(6) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testReturnLeavesWhileLoop {
+    __autoreleasing NSError *error = nil;
+    NSString *script = @"var i = 0; while true do { i = i + 1; if i == 3 { return i; } } return 0;";
+    BOOL success = [self testScript:script forValue:@(3) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testReturnTerminatesStatementList {
+    __autoreleasing NSError *error = nil;
+    NSString *script = @"return 1; return 2;";
+    BOOL success = [self testScript:script forValue:@(1) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testReturnInsideIfLeavesOuterList {
+    __autoreleasing NSError *error = nil;
+    NSString *script = @"if true { return 7; } return 8;";
+    BOOL success = [self testScript:script forValue:@(7) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testBareExpressionIsNotAResult {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"2+2;" forValue:nil error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testLetDeclaration {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"let x = 3; return x;" forValue:@(3) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+#pragma mark - Regression: values and operators
+
+- (void)testBooleanArithmeticIsNotInverted {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return true + 1;" forValue:@(2) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+
+    success = [self testScript:@"return false + 1;" forValue:@(1) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testDivideByZeroIsNull {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return 1/0;" forValue:nil error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testArithmeticWithNullIsNull {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return neverDefined + 1;" forValue:nil error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testUndefinedVariableIsNull {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return neverDefined;" forValue:nil error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testNumberForms {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return 1.5e2;" forValue:@(150) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+
+    success = [self testScript:@"return .5 + .5;" forValue:@(1) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+
+    success = [self testScript:@"return 1e-2;" forValue:@(0.01) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testIdentifierWithDigitsAndUnderscore {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"var field_2 = 9; return field_2;" forValue:@(9) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testSingleQuotedString {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return 'abc';" forValue:@"abc" error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+#pragma mark - Regression: function calls
+
+- (void)testMultiArgumentConcat {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return \"a\".concat(\"b\", \"c\");" forValue:@"abc" error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testMultiArgumentPowerUsesFirstArgument {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return (2).power(3, 99);" forValue:@(8) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testUnknownFunctionIsNull {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return (2).notAFunction();" forValue:nil error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testMethodCallOnNumberWithoutParentheses {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return 2.power(3);" forValue:@(8) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+#pragma mark - Regression: errors and reuse
+
+- (void)testUnterminatedStringIsAnError {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return \"unterminated;" forValue:nil error:&error expectsError:YES];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testParserErrorCompletes {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return 1 +" forValue:nil error:&error expectsError:YES];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testReusingOneEngineForSeveralRuns {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"var x = 4; return x * 2;" forValue:@(8) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+
+    success = [self testScript:@"return 3 + 4;" forValue:@(7) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testEmptyBlock {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"if true { } return 1;" forValue:@(1) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+#pragma mark - Regression: comparisons
+
+- (void)testDifferentTypesAreNotEqual {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return \"11\" != 11;" forValue:@(YES) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testNullEqualsNull {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return x == y;" forValue:@(YES) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+
+    success = [self testScript:@"return x != y;" forValue:@(NO) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
+- (void)testNullOrderingIsFalse {
+    __autoreleasing NSError *error = nil;
+    BOOL success = [self testScript:@"return x < y;" forValue:@(NO) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+
+    success = [self testScript:@"return x <= y;" forValue:@(YES) error:&error];
+    XCTAssert(success, @"%s failed with error %@.", __PRETTY_FUNCTION__, error);
+}
+
 @end
