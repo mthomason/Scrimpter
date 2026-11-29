@@ -39,7 +39,7 @@ fails if the grammar has conflicts. Never hand-edit `Scrimpter/Generated/`.
 
 ## Code style
 
-- Tabs for indentation, as the rest of the 2014 code.
+- Four spaces for indentation, as the rest of the 2014 code.
 - ARC everywhere. Bison's `%union` uses `__unsafe_unretained`; the run-scoped
   node arena (`ScrimptNodes`) is what keeps those nodes alive. Do not remove it
   without replacing it with an equivalent ownership scheme.
