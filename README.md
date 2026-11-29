@@ -103,6 +103,9 @@ The original 23 commits are preserved. The repository was extracted with
 `contents.xcworkspacedata` and therefore opened as an empty workspace. Open
 `Scrimpter.xcodeproj` directly.
 
+MAD itself no longer contains Scrimpter. If its formula element is revived,
+Scrimpter can return as an external dependency rather than an in-tree project.
+
 ## License
 
 MIT. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The vendored tree and pair
