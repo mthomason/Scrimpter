@@ -7,62 +7,40 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1AEF593745208B6B8BF0D48D /* MTTree.m in Sources */ = {isa = PBXBuildFile; fileRef = DBC4946780382D3CFFD197F3 /* MTTree.m */; };
+		2BF69C343D6029EA1FB0D32E /* parser.m in Sources */ = {isa = PBXBuildFile; fileRef = 8F3FE3F017625B2CD1C95FFB /* parser.m */; };
 		4C0F84811958C34800EF4BC9 /* MTAstNodeStatement.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C0F84801958C34800EF4BC9 /* MTAstNodeStatement.m */; };
-		4C0F84821958C34800EF4BC9 /* MTAstNodeStatement.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C0F84801958C34800EF4BC9 /* MTAstNodeStatement.m */; };
 		4C0F84851958C35C00EF4BC9 /* MTAstNodeStatementList.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C0F84841958C35C00EF4BC9 /* MTAstNodeStatementList.m */; };
-		4C0F84861958C35C00EF4BC9 /* MTAstNodeStatementList.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C0F84841958C35C00EF4BC9 /* MTAstNodeStatementList.m */; };
 		4C0F84891958C91800EF4BC9 /* MTAstNodeExpression.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C0F84881958C91800EF4BC9 /* MTAstNodeExpression.m */; };
-		4C0F848A1958C91800EF4BC9 /* MTAstNodeExpression.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C0F84881958C91800EF4BC9 /* MTAstNodeExpression.m */; };
 		4C0F848D1958CC4B00EF4BC9 /* MTAstNodeResult.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C0F848C1958CC4B00EF4BC9 /* MTAstNodeResult.m */; };
-		4C0F848E1958CC4B00EF4BC9 /* MTAstNodeResult.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C0F848C1958CC4B00EF4BC9 /* MTAstNodeResult.m */; };
 		4C1044B0195683F000820EFE /* MTAbstractSyntaxTree.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044AF195683F000820EFE /* MTAbstractSyntaxTree.m */; };
-		4C1044B1195683F000820EFE /* MTAbstractSyntaxTree.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044AF195683F000820EFE /* MTAbstractSyntaxTree.m */; };
 		4C1044B5195687B200820EFE /* MTAstNodeFunctionCallEmbedded.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044B4195687B200820EFE /* MTAstNodeFunctionCallEmbedded.m */; };
-		4C1044B6195687B200820EFE /* MTAstNodeFunctionCallEmbedded.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044B4195687B200820EFE /* MTAstNodeFunctionCallEmbedded.m */; };
 		4C1044BA195688B200820EFE /* MTAstNodeFunctionCallUserDefined.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044B9195688B200820EFE /* MTAstNodeFunctionCallUserDefined.m */; };
-		4C1044BB195688B200820EFE /* MTAstNodeFunctionCallUserDefined.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044B9195688B200820EFE /* MTAstNodeFunctionCallUserDefined.m */; };
 		4C1044BE195688DD00820EFE /* MTAstNodeFlow.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044BD195688DD00820EFE /* MTAstNodeFlow.m */; };
-		4C1044BF195688DD00820EFE /* MTAstNodeFlow.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044BD195688DD00820EFE /* MTAstNodeFlow.m */; };
 		4C1044C2195688F500820EFE /* MTAstNodeNumberValue.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044C1195688F500820EFE /* MTAstNodeNumberValue.m */; };
-		4C1044C3195688F500820EFE /* MTAstNodeNumberValue.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044C1195688F500820EFE /* MTAstNodeNumberValue.m */; };
 		4C1044C61956891200820EFE /* MTAstNodeSymbolReference.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044C51956891200820EFE /* MTAstNodeSymbolReference.m */; };
-		4C1044C71956891200820EFE /* MTAstNodeSymbolReference.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044C51956891200820EFE /* MTAstNodeSymbolReference.m */; };
 		4C1044CA1956893400820EFE /* MTAstNodeSymbolAsignNumber.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044C91956893400820EFE /* MTAstNodeSymbolAsignNumber.m */; };
-		4C1044CB1956893400820EFE /* MTAstNodeSymbolAsignNumber.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044C91956893400820EFE /* MTAstNodeSymbolAsignNumber.m */; };
 		4C1044CF1956B22D00820EFE /* MTAstNodeComparson.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044CE1956B22D00820EFE /* MTAstNodeComparson.m */; };
-		4C1044D01956B22D00820EFE /* MTAstNodeComparson.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044CE1956B22D00820EFE /* MTAstNodeComparson.m */; };
 		4C1044D31956B57F00820EFE /* MTAstNodeArithmetic.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044D21956B57F00820EFE /* MTAstNodeArithmetic.m */; };
-		4C1044D41956B57F00820EFE /* MTAstNodeArithmetic.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044D21956B57F00820EFE /* MTAstNodeArithmetic.m */; };
 		4C1044D71956B88400820EFE /* MTAstNodeUniaryMinus.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044D61956B88400820EFE /* MTAstNodeUniaryMinus.m */; };
-		4C1044D81956B88400820EFE /* MTAstNodeUniaryMinus.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1044D61956B88400820EFE /* MTAstNodeUniaryMinus.m */; };
 		4C9E0FD2195203D80052AED6 /* MADSymbolTable.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C9E0FD1195203D80052AED6 /* MADSymbolTable.m */; };
 		4C9E0FD51952041E0052AED6 /* MADSymbol.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C9E0FD41952041E0052AED6 /* MADSymbol.m */; };
 		4C9E0FD8195204860052AED6 /* MADSymbolReference.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C9E0FD7195204860052AED6 /* MADSymbolReference.m */; };
 		4CF13209195BEB1C00659446 /* MADValue.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF13208195BEB1C00659446 /* MADValue.m */; };
-		4CF1320A195BEB1C00659446 /* MADValue.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF13208195BEB1C00659446 /* MADValue.m */; };
 		4CF1320D195FF65C00659446 /* MTAstNodeStringValue.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF1320C195FF65C00659446 /* MTAstNodeStringValue.m */; };
-		4CF1320E195FF65C00659446 /* MTAstNodeStringValue.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF1320C195FF65C00659446 /* MTAstNodeStringValue.m */; };
-		4CF132111960856C00659446 /* MTAstNodeBoolValue.h in Resources */ = {isa = PBXBuildFile; fileRef = 4CF132101960856C00659446 /* MTAstNodeBoolValue.h */; };
 		4CF132131960858700659446 /* MTAstNodeBoolValue.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF132121960858700659446 /* MTAstNodeBoolValue.m */; };
-		4CF132141960858700659446 /* MTAstNodeBoolValue.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF132121960858700659446 /* MTAstNodeBoolValue.m */; };
 		4CF1321919614A6300659446 /* MTAstNodeExpressionList.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF1321819614A6300659446 /* MTAstNodeExpressionList.m */; };
-		4CF1321A19614A6300659446 /* MTAstNodeExpressionList.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF1321819614A6300659446 /* MTAstNodeExpressionList.m */; };
 		4CF1321D19614A7700659446 /* MTAstNodeSymbolList.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF1321C19614A7700659446 /* MTAstNodeSymbolList.m */; };
-		4CF1321E19614A7700659446 /* MTAstNodeSymbolList.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF1321C19614A7700659446 /* MTAstNodeSymbolList.m */; };
-		4CF132201961C8A200659446 /* MTAstNodeFunctionCallEmbeddedUniaryMinus.h in Resources */ = {isa = PBXBuildFile; fileRef = 4CF1321F1961C8A200659446 /* MTAstNodeFunctionCallEmbeddedUniaryMinus.h */; };
 		4CF132221961C8BF00659446 /* MTAstNodeFunctionCallEmbeddedUniaryMinus.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF132211961C8BF00659446 /* MTAstNodeFunctionCallEmbeddedUniaryMinus.m */; };
-		4CF132231961C8BF00659446 /* MTAstNodeFunctionCallEmbeddedUniaryMinus.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF132211961C8BF00659446 /* MTAstNodeFunctionCallEmbeddedUniaryMinus.m */; };
 		4CF3C599194F80F600E5705B /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4CF3C598194F80F600E5705B /* Foundation.framework */; };
 		4CF3C59E194F80F600E5705B /* MADScrimpter.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 4CF3C59D194F80F600E5705B /* MADScrimpter.h */; };
 		4CF3C5A0194F80F600E5705B /* MADScrimpter.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF3C59F194F80F600E5705B /* MADScrimpter.m */; };
 		4CF3C5A8194F80F600E5705B /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4CF3C598194F80F600E5705B /* Foundation.framework */; };
 		4CF3C5AD194F80F600E5705B /* libScrimpter.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 4CF3C595194F80F600E5705B /* libScrimpter.a */; };
-		4CF3C5B3194F80F600E5705B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4CF3C5B1194F80F600E5705B /* InfoPlist.strings */; };
 		4CF3C5B5194F80F600E5705B /* ScrimpterTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 4CF3C5B4194F80F600E5705B /* ScrimpterTests.m */; };
-		4CF3C5D4194F812900E5705B /* parser.ym in Sources */ = {isa = PBXBuildFile; fileRef = 4CF3C5D0194F812900E5705B /* parser.ym */; };
-		4CF3C5D5194F812900E5705B /* parser.ym in Sources */ = {isa = PBXBuildFile; fileRef = 4CF3C5D0194F812900E5705B /* parser.ym */; };
-		4CF3C5D6194F812900E5705B /* scanner.lm in Sources */ = {isa = PBXBuildFile; fileRef = 4CF3C5D1194F812900E5705B /* scanner.lm */; };
-		4CF3C5D7194F812900E5705B /* scanner.lm in Sources */ = {isa = PBXBuildFile; fileRef = 4CF3C5D1194F812900E5705B /* scanner.lm */; };
+		5BC8FB155EC448A9CD58B798 /* MTObject.m in Sources */ = {isa = PBXBuildFile; fileRef = F88E8B5D74FCF2E18693448B /* MTObject.m */; };
+		60530243DC121FBE1A5F8811 /* MTPair.m in Sources */ = {isa = PBXBuildFile; fileRef = 5B3FE57717DF823F8DDDD911 /* MTPair.m */; };
+		853290EAE66D293D700328C0 /* scanner.m in Sources */ = {isa = PBXBuildFile; fileRef = 0872D5BC2FD1BA27CBECDF67 /* scanner.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -89,6 +67,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		05DA1E04ED079A60C4541BBE /* MTTree.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = MTTree.h; path = Vendor/MADDataStructures/MTTree.h; sourceTree = "<group>"; };
+		0872D5BC2FD1BA27CBECDF67 /* scanner.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = scanner.m; path = Scrimpter/Generated/scanner.m; sourceTree = "<group>"; };
+		0EAD0ED77E313101CE4A8624 /* parser.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = parser.h; path = Scrimpter/Generated/parser.h; sourceTree = "<group>"; };
+		15EAA8AC6E8F9D2A38445C61 /* MTObject.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = MTObject.h; path = Vendor/MADDataStructures/MTObject.h; sourceTree = "<group>"; };
 		4C0F847F1958C34800EF4BC9 /* MTAstNodeStatement.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MTAstNodeStatement.h; sourceTree = "<group>"; };
 		4C0F84801958C34800EF4BC9 /* MTAstNodeStatement.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MTAstNodeStatement.m; sourceTree = "<group>"; };
 		4C0F84831958C35C00EF4BC9 /* MTAstNodeStatementList.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MTAstNodeStatementList.h; sourceTree = "<group>"; };
@@ -146,6 +128,16 @@
 		4CF3C5B4194F80F600E5705B /* ScrimpterTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScrimpterTests.m; sourceTree = "<group>"; };
 		4CF3C5D0194F812900E5705B /* parser.ym */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.yacc; lineEnding = 0; path = parser.ym; sourceTree = "<group>"; };
 		4CF3C5D1194F812900E5705B /* scanner.lm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.lex; path = scanner.lm; sourceTree = "<group>"; };
+		52F50E3E855A19114FF04164 /* scanner.lm */ = {isa = PBXFileReference; includeInIndex = 1; name = scanner.lm; path = Scrimpter/scanner.lm; sourceTree = "<group>"; };
+		5B3FE57717DF823F8DDDD911 /* MTPair.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = MTPair.m; path = Vendor/MADDataStructures/MTPair.m; sourceTree = "<group>"; };
+		7A7DC03E68A06619CE3E575C /* MTProtocolLog.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = MTProtocolLog.h; path = Vendor/MADDataStructures/MTProtocolLog.h; sourceTree = "<group>"; };
+		8112547201A2E8A9D5030F86 /* MADDataStructures.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = MADDataStructures.h; path = Vendor/MADDataStructures/MADDataStructures.h; sourceTree = "<group>"; };
+		88B4523D595B96FC6486ABDD /* MTPair.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = MTPair.h; path = Vendor/MADDataStructures/MTPair.h; sourceTree = "<group>"; };
+		8F3FE3F017625B2CD1C95FFB /* parser.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = parser.m; path = Scrimpter/Generated/parser.m; sourceTree = "<group>"; };
+		9AD18356F0870001A95A1D50 /* MTProtocolCompare.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = MTProtocolCompare.h; path = Vendor/MADDataStructures/MTProtocolCompare.h; sourceTree = "<group>"; };
+		9DAD89DF761D61444D249DD5 /* parser.ym */ = {isa = PBXFileReference; includeInIndex = 1; name = parser.ym; path = Scrimpter/parser.ym; sourceTree = "<group>"; };
+		DBC4946780382D3CFFD197F3 /* MTTree.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = MTTree.m; path = Vendor/MADDataStructures/MTTree.m; sourceTree = "<group>"; };
+		F88E8B5D74FCF2E18693448B /* MTObject.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = MTObject.m; path = Vendor/MADDataStructures/MTObject.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -263,6 +255,20 @@
 				4CF3C5AE194F80F600E5705B /* ScrimpterTests */,
 				4CF3C597194F80F600E5705B /* Frameworks */,
 				4CF3C596194F80F600E5705B /* Products */,
+				8F3FE3F017625B2CD1C95FFB /* parser.m */,
+				0872D5BC2FD1BA27CBECDF67 /* scanner.m */,
+				F88E8B5D74FCF2E18693448B /* MTObject.m */,
+				5B3FE57717DF823F8DDDD911 /* MTPair.m */,
+				DBC4946780382D3CFFD197F3 /* MTTree.m */,
+				9DAD89DF761D61444D249DD5 /* parser.ym */,
+				52F50E3E855A19114FF04164 /* scanner.lm */,
+				0EAD0ED77E313101CE4A8624 /* parser.h */,
+				05DA1E04ED079A60C4541BBE /* MTTree.h */,
+				88B4523D595B96FC6486ABDD /* MTPair.h */,
+				15EAA8AC6E8F9D2A38445C61 /* MTObject.h */,
+				7A7DC03E68A06619CE3E575C /* MTProtocolLog.h */,
+				9AD18356F0870001A95A1D50 /* MTProtocolCompare.h */,
+				8112547201A2E8A9D5030F86 /* MADDataStructures.h */,
 			);
 			sourceTree = "<group>";
 		};
@@ -398,9 +404,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4CF132201961C8A200659446 /* MTAstNodeFunctionCallEmbeddedUniaryMinus.h in Resources */,
-				4CF132111960856C00659446 /* MTAstNodeBoolValue.h in Resources */,
-				4CF3C5B3194F80F600E5705B /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -416,10 +419,8 @@
 				4C0F84851958C35C00EF4BC9 /* MTAstNodeStatementList.m in Sources */,
 				4C0F848D1958CC4B00EF4BC9 /* MTAstNodeResult.m in Sources */,
 				4CF132221961C8BF00659446 /* MTAstNodeFunctionCallEmbeddedUniaryMinus.m in Sources */,
-				4CF3C5D4194F812900E5705B /* parser.ym in Sources */,
 				4C9E0FD2195203D80052AED6 /* MADSymbolTable.m in Sources */,
 				4CF1320D195FF65C00659446 /* MTAstNodeStringValue.m in Sources */,
-				4CF3C5D6194F812900E5705B /* scanner.lm in Sources */,
 				4C1044B5195687B200820EFE /* MTAstNodeFunctionCallEmbedded.m in Sources */,
 				4C1044C2195688F500820EFE /* MTAstNodeNumberValue.m in Sources */,
 				4C9E0FD51952041E0052AED6 /* MADSymbol.m in Sources */,
@@ -437,6 +438,11 @@
 				4C1044C61956891200820EFE /* MTAstNodeSymbolReference.m in Sources */,
 				4CF3C5A0194F80F600E5705B /* MADScrimpter.m in Sources */,
 				4C0F84891958C91800EF4BC9 /* MTAstNodeExpression.m in Sources */,
+				2BF69C343D6029EA1FB0D32E /* parser.m in Sources */,
+				853290EAE66D293D700328C0 /* scanner.m in Sources */,
+				5BC8FB155EC448A9CD58B798 /* MTObject.m in Sources */,
+				60530243DC121FBE1A5F8811 /* MTPair.m in Sources */,
+				1AEF593745208B6B8BF0D48D /* MTTree.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -444,28 +450,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4C1044CB1956893400820EFE /* MTAstNodeSymbolAsignNumber.m in Sources */,
-				4CF3C5D5194F812900E5705B /* parser.ym in Sources */,
-				4C1044D81956B88400820EFE /* MTAstNodeUniaryMinus.m in Sources */,
-				4C0F84861958C35C00EF4BC9 /* MTAstNodeStatementList.m in Sources */,
-				4C1044BF195688DD00820EFE /* MTAstNodeFlow.m in Sources */,
-				4C1044B6195687B200820EFE /* MTAstNodeFunctionCallEmbedded.m in Sources */,
-				4C1044D01956B22D00820EFE /* MTAstNodeComparson.m in Sources */,
-				4C1044C3195688F500820EFE /* MTAstNodeNumberValue.m in Sources */,
-				4CF1320E195FF65C00659446 /* MTAstNodeStringValue.m in Sources */,
-				4CF132141960858700659446 /* MTAstNodeBoolValue.m in Sources */,
-				4C1044BB195688B200820EFE /* MTAstNodeFunctionCallUserDefined.m in Sources */,
-				4C1044D41956B57F00820EFE /* MTAstNodeArithmetic.m in Sources */,
-				4CF1321A19614A6300659446 /* MTAstNodeExpressionList.m in Sources */,
-				4C0F84821958C34800EF4BC9 /* MTAstNodeStatement.m in Sources */,
-				4C1044B1195683F000820EFE /* MTAbstractSyntaxTree.m in Sources */,
-				4C1044C71956891200820EFE /* MTAstNodeSymbolReference.m in Sources */,
-				4CF1320A195BEB1C00659446 /* MADValue.m in Sources */,
-				4C0F848E1958CC4B00EF4BC9 /* MTAstNodeResult.m in Sources */,
-				4CF132231961C8BF00659446 /* MTAstNodeFunctionCallEmbeddedUniaryMinus.m in Sources */,
-				4C0F848A1958C91800EF4BC9 /* MTAstNodeExpression.m in Sources */,
-				4CF1321E19614A7700659446 /* MTAstNodeSymbolList.m in Sources */,
-				4CF3C5D7194F812900E5705B /* scanner.lm in Sources */,
 				4CF3C5B5194F80F600E5705B /* ScrimpterTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -524,11 +508,11 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 8.2;
-				LEX = /opt/local/bin/flex;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				ONLY_ACTIVE_ARCH = YES;
-				SDKROOT = iphoneos;
-				YACC = /usr/local/bin/yacc;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = "macosx iphoneos iphonesimulator";
 			};
 			name = Debug;
 		};
@@ -557,11 +541,11 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 8.2;
-				LEX = /opt/local/bin/flex;
-				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = "macosx iphoneos iphonesimulator";
 				VALIDATE_PRODUCT = YES;
-				YACC = /usr/local/bin/yacc;
 			};
 			name = Release;
 		};
@@ -570,14 +554,19 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_STATIC_ANALYZER_MODE_ON_ANALYZE_ACTION = deep;
-				DSTROOT = /tmp/Scrimpter.dst;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Scrimpter/Scrimpter-Prefix.pch";
-				IPHONEOS_DEPLOYMENT_TARGET = 8.0;
-				LIBRARY_SEARCH_PATHS = "$(USER_LIBRARY_DIR)/Developer/Xcode/DerivedData/Reports-dojbzwnmytpjqefezxjmhftrkacg/Build/Products/Debug-iphoneos";
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Scrimpter",
+					"$(SRCROOT)/Scrimpter/Generated",
+					"$(SRCROOT)/Vendor",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = Scrimpter;
 				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "macosx iphoneos iphonesimulator";
 			};
 			name = Debug;
 		};
@@ -586,38 +575,43 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_STATIC_ANALYZER_MODE_ON_ANALYZE_ACTION = deep;
-				DSTROOT = /tmp/Scrimpter.dst;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Scrimpter/Scrimpter-Prefix.pch";
-				IPHONEOS_DEPLOYMENT_TARGET = 8.0;
-				LIBRARY_SEARCH_PATHS = "$(USER_LIBRARY_DIR)/Developer/Xcode/DerivedData/Reports-dojbzwnmytpjqefezxjmhftrkacg/Build/Products/Debug-iphoneos";
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Scrimpter",
+					"$(SRCROOT)/Scrimpter/Generated",
+					"$(SRCROOT)/Vendor",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = Scrimpter;
 				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "macosx iphoneos iphonesimulator";
 			};
 			name = Release;
 		};
 		4CF3C5BC194F80F600E5705B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(SDKROOT)/Developer/Library/Frameworks",
-					"$(inherited)",
-					"$(DEVELOPER_FRAMEWORKS_DIR)",
-				);
+				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Scrimpter/Scrimpter-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
 				);
-				INFOPLIST_FILE = "ScrimpterTests/ScrimpterTests-Info.plist";
-				LIBRARY_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(USER_LIBRARY_DIR)/Developer/Xcode/DerivedData/Reports-dojbzwnmytpjqefezxjmhftrkacg/Build/Products/Debug-iphoneos",
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Scrimpter",
+					"$(SRCROOT)/Scrimpter/Generated",
+					"$(SRCROOT)/Vendor",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "EverydayAppsLLC.${PRODUCT_NAME:rfc1034identifier}";
+				INFOPLIST_FILE = "ScrimpterTests/ScrimpterTests-Info.plist";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.everydayapps.ScrimpterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
 				WRAPPER_EXTENSION = xctest;
 			};
 			name = Debug;
@@ -625,20 +619,20 @@
 		4CF3C5BD194F80F600E5705B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(SDKROOT)/Developer/Library/Frameworks",
-					"$(inherited)",
-					"$(DEVELOPER_FRAMEWORKS_DIR)",
-				);
+				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Scrimpter/Scrimpter-Prefix.pch";
-				INFOPLIST_FILE = "ScrimpterTests/ScrimpterTests-Info.plist";
-				LIBRARY_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(USER_LIBRARY_DIR)/Developer/Xcode/DerivedData/Reports-dojbzwnmytpjqefezxjmhftrkacg/Build/Products/Debug-iphoneos",
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Scrimpter",
+					"$(SRCROOT)/Scrimpter/Generated",
+					"$(SRCROOT)/Vendor",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "EverydayAppsLLC.${PRODUCT_NAME:rfc1034identifier}";
+				INFOPLIST_FILE = "ScrimpterTests/ScrimpterTests-Info.plist";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.everydayapps.ScrimpterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
 				WRAPPER_EXTENSION = xctest;
 			};
 			name = Release;
