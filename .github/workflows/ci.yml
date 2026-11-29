@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: macos-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install flex and bison
+        run: |
+          brew install flex bison
+          echo "$(brew --prefix flex)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
+
+      - name: Regenerate parser and scanner
+        run: ./scripts/generate.sh
+
+      - name: Build and test (macOS)
+        run: |
+          xcodebuild test \
+            -project Scrimpter.xcodeproj \
+            -scheme Scrimpter \
+            -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build (iOS Simulator)
+        run: |
+          xcodebuild build \
+            -project Scrimpter.xcodeproj \
+            -scheme Scrimpter \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData-iOS" \
+            CODE_SIGNING_ALLOWED=NO

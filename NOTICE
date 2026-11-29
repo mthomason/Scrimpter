@@ -1,0 +1,14 @@
+Scrimpter
+Copyright © 2012-2026 Michael Thomason
+Licensed under the MIT License (see LICENSE).
+
+Vendor/MADDataStructures/
+    The tree and pair types used by the AST, copied from the MAD DataStructures
+    framework so that Scrimpter builds on its own.  They are the same author's
+    work and carry the same MIT license.
+
+Scrimpter/Generated/
+    parser.m, parser.h and scanner.m are generated from parser.ym and
+    scanner.lm by GNU Bison and flex.  Bison's output carries its special
+    exception notice in the generated file; flex's output is BSD-licensed.
+    Regenerate with ./scripts/generate.sh.

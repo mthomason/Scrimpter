@@ -1,34 +1,74 @@
 # Scrimpter Agent Overview
 
-## Project Description
+Scrimpter is a small embeddable scripting language written in Objective-C. It
+was written in 2014 for the formula element in MAD Designer and extracted into
+this standalone repository in November 2026. It is not used by MAD today.
 
-The `Scrimpter` project is a custom scripting language that was intended to be used for creating formula elements in the _MAD Designer_ application. It includes a parser, a scanner, and a set of classes for representing the abstract syntax tree (AST) of a script.
+## Layout
 
-**Note:** According to the main project `AGENTS.md` file, this project is **not currently used** in the main application. However, it is still maintained.
+| Path | Contents |
+|---|---|
+| `Scrimpter/` | Library sources: AST nodes, symbol table, `MADValue`, `MADScrimpter`, `parser.ym`, `scanner.lm` |
+| `Scrimpter/Generated/` | Generated `parser.m`, `parser.h`, `scanner.m` (committed) |
+| `ScrimpterTests/` | XCTest suite |
+| `Vendor/MADDataStructures/` | Vendored `MTTree` and `MTPair` (MIT, same author) |
+| `docs/` | Language reference, architecture, build instructions |
+| `scripts/generate.sh` | Regenerates the parser and scanner |
+| `Makefile` | `build`, `test`, `ios`, `generate`, `check`, `clean` |
 
-## Key Features
+## Build and test
 
-*   **Custom Scripting Language**: The project defines a custom scripting language that can be used to perform calculations and manipulate data.
-*   **Parser and Scanner**: It includes a parser (`parser.ym`) and a scanner (`scanner.lm`) that are used to read a script and convert it into an AST.
-*   **Abstract Syntax Tree (AST)**: The framework provides a set of classes for representing the AST of a script. This allows the script to be analyzed, optimized, and executed.
-*   **Symbol Table**: It includes a symbol table for managing the variables and functions that are defined in a script.
+```sh
+make test        # xcodebuild test on macOS
+make build       # libScrimpter.a for macOS
+make ios         # iOS Simulator build
+./scripts/generate.sh   # only after editing parser.ym or scanner.lm
+```
 
-## Core Components
+`xcodebuild` needs a macOS destination:
 
-*   **`parser.ym`**: The grammar for the Scrimpter language, written in a format that is compatible with the `yacc` parser generator.
-*   **`scanner.lm`**: The lexical analyzer for the Scrimpter language, written in a format that is compatible with the `lex` scanner generator.
-*   **`MTAbstractSyntaxTree`**: The main class for representing the AST of a script.
-*   **`MTAstNode...`**: A set of classes that represent the different types of nodes in the AST (e.g., arithmetic operations, function calls, statements).
-*   **`MADSymbolTable`**: A class for managing the symbols (variables and functions) that are used in a script.
-*   **`MADScrimpter`**: The main class for interacting with the Scrimpter engine. It likely provides methods for parsing and executing scripts.
+```sh
+xcodebuild test -project Scrimpter.xcodeproj -scheme Scrimpter \
+  -destination 'platform=macOS' -derivedDataPath build/DerivedData \
+  CODE_SIGNING_ALLOWED=NO
+```
 
-## Usage Guidelines
+The generated files are committed, so flex and bison are only needed when
+regenerating. `scripts/generate.sh` finds Homebrew's keg-only tools itself and
+fails if the grammar has conflicts. Never hand-edit `Scrimpter/Generated/`.
 
-As this project is **not currently used** in the main application, it is not recommended to use it in new code without first consulting with the project owner.
+## Code style
 
-If you are tasked with maintaining or extending the Scrimpter language, you will need to familiarize yourself with the `parser.ym` and `scanner.lm` files, as well as the various `MTAstNode...` classes. Any changes to the language's syntax will require modifications to the parser and scanner files, followed by a regeneration of the parser and scanner code.
+- Tabs for indentation, as the rest of the 2014 code.
+- ARC everywhere. Bison's `%union` uses `__unsafe_unretained`; the run-scoped
+  node arena (`ScrimptNodes`) is what keeps those nodes alive. Do not remove it
+  without replacing it with an equivalent ownership scheme.
+- Limited comments; explain why, not what.
+- Mark deliberately unused code with the appropriate clang attribute at the
+  declaration (`__attribute__((unused))`, `__unused`, `NS_UNAVAILABLE`).
 
-## Testing and Reports
+## Design constraints
 
-*   **Tests**: `Scrimpter/ScrimpterTests`. The project has no shared scheme that runs the test target, so the suite is not reachable from `xcodebuild test`.
-*   **Tracking**: [`BUGS.md`](../docs/project/registers/BUGS.md) -- the defect register; [`TASKS.md`](../docs/project/registers/TASKS.md) -- the engineering queue. Maintain them, but do not start work from them.
+- Grammar actions build AST nodes only. Evaluation happens in `-evaluate`.
+  This is what keeps a `while` loop from running during parsing.
+- A script's result is its explicit `return` value; a bare expression statement
+  is evaluated but returns nil.
+- The engine's hooks are globals for the duration of one run. Sequential runs
+  on one instance are safe; concurrent runs are not.
+- Do not add third-party dependencies without recording the license obligation.
+  The only vendored code is the MIT-licensed MAD DataStructures subset.
+
+## Testing
+
+`ScrimpterTests` is the regression net. Add a test for every behavior change.
+The suite pins arithmetic, precedence, comparisons, strings, variables,
+built-ins, `if`/`else`, `while`, multi-argument calls, return propagation, null
+results, errors, and reuse of one engine. CI regenerates the parser, runs the
+macOS suite, and builds for the iOS Simulator.
+
+## History
+
+The repository was extracted from MAD with `git subtree split --prefix=Scrimpter`
+and preserves the original 23 commits. The old `Scrimpter.xcworkspace` was not
+carried over: it had no `contents.xcworkspacedata` and opened as an empty
+workspace.
