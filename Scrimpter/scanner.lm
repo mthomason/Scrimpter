@@ -1,12 +1,19 @@
+%top{
+#if defined(__clang__)
+/* flex's skeleton narrows yy_size_t to int in one place. */
+#pragma clang diagnostic ignored "-Wshorten-64-to-32"
+#endif
+}
+
 %{
 
 #import "MADSymbol.h"
 #import "MTAbstractSyntaxTree.h"
 
-#import "y.tab.h"
+#import "parser.h"
 
 extern int yylineno;
-void yyerror(char *s, ...);
+void yyerror(const char *s, ...);
 MADSymbolReference *sc_symbolize(char *symbol, char *filename, NSInteger flags, NSInteger line, NSInteger column);
 NSString *stripFirstAndLastFromString(NSString *s);
 
@@ -20,6 +27,8 @@ NSInteger yycolumn = 1;
     yycolumn += yyleng;
 
 %}
+
+%option yylineno noyyunput noinput
 
 %%
 
@@ -57,13 +66,19 @@ NSInteger yycolumn = 1;
 
 "return"    { return RETURN; }
 
-    /* numbers */
-[0-9]+\.[0-9]* {
+    /* numbers.  The decimal point must be followed by a digit, because a
+       bare '.' is the method-call operator (2.power(3)). */
+[0-9]+\.[0-9]+([eE][+-]?[0-9]+)? {
             yylval.d = atof(yytext);
             return NUMBER;
         }
 
-[0-9]+ {
+[0-9]+([eE][+-]?[0-9]+)? {
+            yylval.d = atof(yytext);
+            return NUMBER;
+        }
+
+\.[0-9]+([eE][+-]?[0-9]+)? {
             yylval.d = atof(yytext);
             return NUMBER;
         }
@@ -74,20 +89,20 @@ NSInteger yycolumn = 1;
                             NSString *sv = stripFirstAndLastFromString([NSString stringWithUTF8String:strval]);
                             yylval.strval = sv; free(strval); return STRING; }
 
-'(\\.|[^'\n])*$	        { char *f = "Unterminated string %s."; NSInteger l = strlen(f)+strlen(yytext); char buffer[l]; sprintf(buffer, f, yytext); yyerror(buffer); }
-\"(\\.|[^"\n])*$	{ char *f = "Unterminated string %s."; NSInteger l = strlen(f)+strlen(yytext); char buffer[l]; sprintf(buffer, f, yytext); yyerror(buffer); }
+'(\\.|[^'\n])*$	        { char *f = "Unterminated string %s."; NSInteger l = strlen(f)+strlen(yytext); char buffer[l]; sprintf(buffer, f, yytext); yyerror(buffer); return ERROR; }
+\"(\\.|[^"\n])*$	{ char *f = "Unterminated string %s."; NSInteger l = strlen(f)+strlen(yytext); char buffer[l]; sprintf(buffer, f, yytext); yyerror(buffer); return ERROR; }
 
-[a-zA-Z]+ {
+[a-zA-Z_][a-zA-Z0-9_]* {
             MADSymbolReference *sr = sc_symbolize(yytext, yylloc.filename, 0, yylloc.first_line, yylloc.first_column);
             yylval.symref = sr;
             return IDENTIFIER;
         }
 
-"//".*
-[ \t]       { /* Ingnore white space */ }
+"//".*      { /* Comment: discard the rest of the line. */ }
+[ \t]       { /* Ignore white space. */ }
 \n          { yycolumn = 1; }
 
-.           { yyerror("Mystery character '%c'\n", *yytext); return ERROR; };
+.           { yyerror("Mystery character '%c'.", *yytext); return ERROR; };
 
 
 %%
@@ -107,7 +122,7 @@ NSString *stripFirstAndLastFromString(NSString *s) {
     return result;
 }
 
-void yyerror(char *s, ...)  {
+void yyerror(const char *s, ...)  {
     va_list args;
     va_start(args, s);
     NSString *formatString = [NSString stringWithUTF8String:s];

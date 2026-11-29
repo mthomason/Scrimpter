@@ -13,7 +13,10 @@
 
 @interface MADSymbolReference : NSObject
 
-@property (nonatomic, weak, readonly) NSString *symbol;
+@property (nonatomic, copy, readonly) NSString *symbol;
+@property (nonatomic, copy, readonly) NSString *filename;
+@property (nonatomic, readonly) NSInteger line;
+@property (nonatomic, readonly) NSInteger column;
 
 + (id)symbolReferenceWithSymbol:(NSString *)symbol filename:(NSString *)filename flags:(NSInteger)flags line:(NSInteger)line andColumns:(NSInteger)columns;
 

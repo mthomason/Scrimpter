@@ -7,7 +7,6 @@
 //
 
 #import "MTAstNodeFlow.h"
-#import "MTAstNodeComparson.h"
 #import "MADValue.h"
 
 @interface MTAstNodeFlow ()
@@ -26,16 +25,18 @@
         [self setLeftNode:iflist];
         [self setRightNode:thenlist];
         [self setCondition:condition];
+        [self registerWithActiveRun];
     }
     return self;
 }
 
-- (instancetype)initLoopWithList:(MTAbstractSyntaxTree *)list andCondition:(MTAstNodeComparson *)condition {
+- (instancetype)initLoopWithList:(MTAbstractSyntaxTree *)list andCondition:(MTAbstractSyntaxTree *)condition {
     self = [super init];
     if (self) {
         [self setFlowType:SCFlowTypeWhile];
         [self setLeftNode:list];
         [self setCondition:condition];
+        [self registerWithActiveRun];
     }
     return self;
 }
@@ -57,32 +58,40 @@
     return type;
 }
 
+- (BOOL)conditionIsTrue {
+    MADValue *conditionValue = [self.condition evaluate];
+    return conditionValue != nil && [[conditionValue value] boolValue];
+}
+
 - (MADValue *)evaluate {
-    MADValue *result;
+    MADValue *result = [MADValue nullValue];
     switch (self.flowType) {
         case SCFlowTypeIf: {
-            
-            MADValue *conditionValue = [[self condition] evaluate];
-            BOOL condition = [[conditionValue value] boolValue];
-            if (condition) {
-                result = [self.leftAST evaluate];
-            } else {
-                result = [self.rightAST evaluate];
+            if ([self conditionIsTrue]) {
+                MADValue *value = [self.leftAST evaluate];
+                if (value != nil) {
+                    result = value;
+                }
+            } else if (self.rightAST != nil) {
+                MADValue *value = [self.rightAST evaluate];
+                if (value != nil) {
+                    result = value;
+                }
             }
-            
             break;
         }
         case SCFlowTypeWhile: {
-            
-            
-            MADValue *conditionValue = [[self condition] evaluate];
-            BOOL condition = [[conditionValue value] boolValue];
-            while (condition) {
-                result = [[self leftAST] evaluate];
-                conditionValue = [[self condition] evaluate];
-                condition = [[conditionValue value] boolValue];
+            while ([self conditionIsTrue]) {
+                MADValue *value = [[self leftAST] evaluate];
+                if (value == nil) {
+                    value = [MADValue nullValue];
+                }
+                result = value;
+                /* A return inside the body leaves the loop. */
+                if (result.type == SCVarableTypeReturn) {
+                    break;
+                }
             }
-            
             break;
         }
         default:

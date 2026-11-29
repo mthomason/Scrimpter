@@ -7,13 +7,16 @@
 //
 
 #import "MTAstNodeResult.h"
+#import "MADValue.h"
+#import "MTAbstractSyntaxTree.h"
 
 @implementation MTAstNodeResult
 
 - (instancetype)initWithResult:(MTAbstractSyntaxTree *)expression {
-    self = [super initWithLeftTree:expression andRightTree:nil];
+    self = [super initWithData:nil leftTree:expression rightTree:nil];
     if (self) {
         [self setNodetype:SCNodeTypeResult];
+        [self registerWithActiveRun];
     }
     return self;
 }
@@ -23,7 +26,12 @@
 }
 
 - (MADValue *)evaluate {
-    return [[self expression] evaluate];
+    MADValue *value = [[self expression] evaluate];
+    if (value == nil) {
+        value = [MADValue nullValue];
+    }
+    /* Wrap the value so MTAstNodeStatementList stops evaluating. */
+    return [MADValue value:value withType:SCVarableTypeReturn];
 }
 
 @end

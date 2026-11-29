@@ -44,9 +44,12 @@
             break;
 
         case SCVarableTypeBoolean:
-            r = [self.value boolValue] ? 0 : 1.0;
+            r = [self.value boolValue] ? 1.0 : 0.0;
             break;
         case SCVarableTypeDouble:
+            r = [self.value doubleValue];
+            break;
+        case SCVarableTypeReturn:
             r = [self.value doubleValue];
             break;
         case SCVarableTypeNull:
@@ -74,6 +77,10 @@
             
         case SCVarableTypeDouble:
             result = [[self numberFormatterDecimal] stringFromNumber:self.value];
+            break;
+
+        case SCVarableTypeReturn:
+            result = [self.value stringValue];
             break;
 
         case SCVarableTypeNull:
@@ -112,6 +119,9 @@
             break;
         case SCVarableTypeNull:
             [description appendFormat:@"Type:                   Null"];
+            break;
+        case SCVarableTypeReturn:
+            [description appendFormat:@"Type:                   Return"];
             break;
         default:
             break;

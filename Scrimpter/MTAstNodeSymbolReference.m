@@ -9,8 +9,8 @@
 #import "MTAstNodeSymbolReference.h"
 #import "MADSymbolReference.h"
 #import "MADSymbol.h"
-#import "MADScrimpter.h"
 #import "MADSymbolTable.h"
+#import "MADValue.h"
 
 @interface MTAstNodeSymbolReference ()
 
@@ -34,9 +34,9 @@
 }
 
 - (MADValue *)evaluate {
-    MADSymbolTable *symbolTable = ScrimptSymbolTable();
+    MADSymbolTable *symbolTable = ScrimptSymbolTable ? ScrimptSymbolTable() : nil;
     MADSymbol *symbol = [symbolTable symbolForString:[self symbol]];
-    return [symbol mvalue];
+    return [symbol mvalue] ?: [MADValue nullValue];
 }
 
 @end

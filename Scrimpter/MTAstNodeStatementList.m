@@ -7,11 +7,12 @@
 //
 
 #import "MTAstNodeStatementList.h"
+#import "MADValue.h"
 
 @implementation MTAstNodeStatementList
 
 - (instancetype)initWithStatement:(MTAbstractSyntaxTree *)statement andList:(MTAbstractSyntaxTree *)list {
-    MTPair *pair = [MTPair pairWithLeft:statement andRight:list];
+    MTPair *pair = [MTPair newPairWithLeft:statement andRight:list];
     self = [super initWithNodeType:SCNodeTypeStatementList andValues:pair];
     if (self) {
         
@@ -33,10 +34,11 @@
 
 - (MADValue *)evaluate {
     MADValue *result = [[self statement] evaluate];
-    if (self.statement.nodetype != SCNodeTypeResult) {
-        result = [[self statementList] evaluate];
+    if (result != nil && result.type == SCVarableTypeReturn) {
+        return result;
     }
-    return result;
+    MADValue *rest = [[self statementList] evaluate];
+    return rest != nil ? rest : result;
 }
 
 @end

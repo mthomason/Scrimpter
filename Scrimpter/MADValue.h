@@ -15,7 +15,10 @@ typedef NS_ENUM(NSUInteger, SCVarableType) {
     SCVarableTypeDouble,
     SCVarableTypeString,
     SCVarableTypeBoolean,
-    SCVarableTypeNull
+    SCVarableTypeNull,
+    /* Internal: wraps the value of a `return` statement so a statement list
+       can stop evaluating the statements that follow. */
+    SCVarableTypeReturn
 };
 
 @interface MADValue : NSObject

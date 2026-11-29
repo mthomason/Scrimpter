@@ -13,10 +13,6 @@
 #import <Foundation/Foundation.h>
 #import "MADSymbol.h"
 
-@class  MADSymbolTable;
-
-extern MADSymbolTable *(^ScrimptSymbolTable)();
-
 #ifndef FLEXINT_H
  
     typedef struct yy_buffer_state *YY_BUFFER_STATE;

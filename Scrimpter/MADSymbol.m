@@ -15,7 +15,7 @@ void (^Scrimpted)(BOOL success, id result, NSError *error);
 
 @interface MADSymbol ()
 
-@property (nonatomic, weak) NSString *name;
+@property (nonatomic, copy, readwrite) NSString *name;
 @property (nonatomic, strong) NSArray *symbolReferences;
 
 @end

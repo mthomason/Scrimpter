@@ -10,11 +10,10 @@
 
 @interface MADSymbolReference ()
 
-@property (nonatomic, weak, readwrite) NSString *symbol;
-@property (nonatomic, weak) NSString *filename;
-@property (nonatomic, assign) NSInteger flasgs;
-@property (nonatomic, assign) NSInteger line;
-@property (nonatomic, assign) NSInteger column;
+@property (nonatomic, copy, readwrite) NSString *symbol;
+@property (nonatomic, copy, readwrite) NSString *filename;
+@property (nonatomic, assign, readwrite) NSInteger line;
+@property (nonatomic, assign, readwrite) NSInteger column;
 
 @end
 
@@ -33,7 +32,6 @@
     if (result) {
         [result setSymbol:symbol];
         [result setFilename:filename];
-        result.flasgs = flags;
         result.line = line;
         result.column = columns;
     }
@@ -44,8 +42,7 @@
     NSMutableString *description = [[NSMutableString alloc] init];
     [description appendFormat:@"*********\n"];
     [description appendFormat:@"Symbol:                 %@\n", self.symbol];
-    [description appendFormat:@"Text:                   %@\n", self.filename];
-    [description appendFormat:@"Flags:                  %ld\n", (long)self.flasgs];
+    [description appendFormat:@"File:                   %@\n", self.filename];
     [description appendFormat:@"Lines & Columns:        (%ld, %ld)\n", (long)self.line, (long)self.column];
     [description appendFormat:@"*********"];
     return description;

@@ -16,8 +16,8 @@
 @implementation MTAstNodeFunctionCallEmbeddedUniaryMinus
 
 - (instancetype)initWithValueForUniaryMinus:(MTAbstractSyntaxTree *)value {
-    MTPair *pair = [MTPair pairWithLeft:value andRight:nil];
-    self = [super initWithNodeType:SCNodeTypeBuiltInFunction andValues:pair];
+    MTPair *pair = [MTPair newPairWithLeft:value andRight:nil];
+    self = [super initWithNodeType:SCNodeTypeUnaryMinus andValues:pair];
     if (self) {
 
     }
@@ -25,15 +25,19 @@
 }
 
 - (SCNodeType)nodetype {
-    return SCNodeTypeBuiltInFunction;
+    return SCNodeTypeUnaryMinus;
 }
 
 - (MADValue *)evaluate {
-    return [MTAstNodeFunctionCallEmbeddedUniaryMinus uniaryMinus:[self.leftAST evaluate]];
+    MADValue *value = [self.leftAST evaluate];
+    if (value == nil) {
+        return [MADValue nullValue];
+    }
+    return [MTAstNodeFunctionCallEmbeddedUniaryMinus uniaryMinus:value];
 }
 
 + (MADValue *)uniaryMinus:(MADValue *)value {
-    NSNumber *um = [NSNumber numberWithDouble: -[[value value] doubleValue]];
+    NSNumber *um = [NSNumber numberWithDouble:-[value doubleValue]];
     return [MADValue value:um withType:SCVarableTypeDouble];
 }
 

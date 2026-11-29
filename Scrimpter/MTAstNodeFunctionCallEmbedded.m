@@ -7,71 +7,56 @@
 //
 
 #import "MTAstNodeFunctionCallEmbedded.h"
+#import "MTAstNodeExpressionList.h"
 #import "MADValue.h"
 
 @interface MTAstNodeFunctionCallEmbedded ()
 
-@property (nonatomic, strong) NSString *functionName;
-@property (nonatomic, assign) SCFunctionClass class;
+@property (nonatomic, copy) NSString *functionName;
+@property (nonatomic, assign) SCFunctionClass functionClass;
 @property (nonatomic, assign) NSUInteger function;
-
+@property (nonatomic, assign, getter=isValid) BOOL valid;
 
 @end
 
 @implementation MTAstNodeFunctionCallEmbedded
 
 - (instancetype)initWithExpression:(MTAbstractSyntaxTree *)expression functionName:(NSString *)functionName andExpressionList:(MTAbstractSyntaxTree *)expressionList {
-    MTPair *pair = [MTPair pairWithLeft:expression andRight:expressionList];
+    MTPair *pair = [MTPair newPairWithLeft:expression andRight:expressionList];
     self = [super initWithNodeType:SCNodeTypeBuiltInFunction andValues:pair];
     if (self) {
-        NSString *fn = [NSString stringWithString:functionName];
-        [self setFunctionName:fn];
+        [self setFunctionName:functionName];
+        [self setValid:YES];
 
         if ([functionName isEqualToString:@"concat"] || [functionName isEqualToString:@"concatenate"]) {
-
-            [self setClass:SCFunctionClassString];
+            [self setFunctionClass:SCFunctionClassString];
             [self setFunction:SCFunctionTypeStringConcat];
-            
         } else if ([functionName isEqualToString:@"upper"]) {
-            
-            [self setClass:SCFunctionClassString];
+            [self setFunctionClass:SCFunctionClassString];
             [self setFunction:SCFunctionTypeStringUpper];
-            
         } else if ([functionName isEqualToString:@"lower"]) {
-
-            [self setClass:SCFunctionClassString];
+            [self setFunctionClass:SCFunctionClassString];
             [self setFunction:SCFunctionTypeStringLower];
-            
         } else if ([functionName isEqualToString:@"power"]) {
-
-            [self setClass:SCFunctionClassNumber];
+            [self setFunctionClass:SCFunctionClassNumber];
             [self setFunction:SCFunctionTypeNumericPower];
-            
         } else if ([functionName isEqualToString:@"floor"]) {
-            
-            [self setClass:SCFunctionClassNumber];
+            [self setFunctionClass:SCFunctionClassNumber];
             [self setFunction:SCFunctionTypeNumericFloor];
-            
         } else if ([functionName isEqualToString:@"ceiling"]) {
-            
-            [self setClass:SCFunctionClassNumber];
+            [self setFunctionClass:SCFunctionClassNumber];
             [self setFunction:SCFunctionTypeNumericCeiling];
-        
         } else if ([functionName isEqualToString:@"truncate"]) {
-            
-            [self setClass:SCFunctionClassNumber];
+            [self setFunctionClass:SCFunctionClassNumber];
             [self setFunction:SCFunctionTypeNumericTruncate];
-
         } else if ([functionName isEqualToString:@"mod"]) {
-        
-            [self setClass:SCFunctionClassNumber];
+            [self setFunctionClass:SCFunctionClassNumber];
             [self setFunction:SCFunctionTypeNumericModulus];
-
         } else if ([functionName isEqualToString:@"round"]) {
-
-            [self setClass:SCFunctionClassNumber];
+            [self setFunctionClass:SCFunctionClassNumber];
             [self setFunction:SCFunctionTypeNumericRound];
-
+        } else {
+            [self setValid:NO];
         }
     }
     return self;
@@ -81,110 +66,119 @@
     return SCNodeTypeBuiltInFunction;
 }
 
-- (MADValue *)evaluate {
-    MADValue *result;
-    switch ([self class]) {
-        case SCFunctionClassBoolean:
-            result = [self evaluateBoolean];
-            break;
-        case SCFunctionClassString:
-            result = [self evaluateString];
-            break;
-        case SCFunctionClassNumber:
-            result = [self evaluateNumber];
-            break;
-        default:
-            result = [MADValue value:nil withType:SCVarableTypeNull];
-            break;
+/* Walk the parser's right-nested argument list and evaluate each element. */
+- (NSArray<MADValue *> *)argumentValues {
+    NSMutableArray<MADValue *> *values = [NSMutableArray array];
+    MTAbstractSyntaxTree *node = self.rightAST;
+    while (node != nil) {
+        MADValue *value;
+        if ([node isKindOfClass:[MTAstNodeExpressionList class]]) {
+            MTAstNodeExpressionList *list = (MTAstNodeExpressionList *)node;
+            value = [list.expression evaluate];
+            node = list.expressionList;
+        } else {
+            value = [node evaluate];
+            node = nil;
+        }
+        [values addObject:value ?: [MADValue nullValue]];
     }
-    return result;
+    return values;
+}
+
+- (MADValue *)evaluate {
+    if (!self.valid) {
+        return [MADValue nullValue];
+    }
+    switch (self.functionClass) {
+        case SCFunctionClassBoolean:
+            return [self evaluateBoolean];
+        case SCFunctionClassString:
+            return [self evaluateString];
+        case SCFunctionClassNumber:
+            return [self evaluateNumber];
+        default:
+            return [MADValue nullValue];
+    }
 }
 
 - (MADValue *)evaluateNumber {
-    MADValue *result;
     MADValue *baseWrapper = [self.leftAST evaluate];
+    if (baseWrapper == nil) {
+        return [MADValue nullValue];
+    }
     double base = [baseWrapper doubleValue];
-    double r = 0;
-    if (base != NAN) {
+    if (isnan(base)) {
+        return [MADValue nullValue];
+    }
 
-        switch ((SCFunctionTypeNumber)[self function]) {
-                
-            case SCFunctionTypeNumericPower: {
-                MADValue *exponantWrapper = [self.rightAST evaluate];
-                double exponant = [exponantWrapper doubleValue];
-                r = exponant != NAN ? pow(base, exponant) : NAN;
-                break;
-            }
-                
-            case SCFunctionTypeNumericCeiling:
-                r = ceil(base);
-                break;
-                
-            case SCFunctionTypeNumericFloor:
-                r = floor(base);
-                break;
-
-            case SCFunctionTypeNumericTruncate:
-                r = trunc(base);
-                break;
-                
-            case SCFunctionTypeNumericRound:
-                r = round(base);
-                break;
-
-            case SCFunctionTypeNumericModulus: {
-                MADValue *exponantWrapper = [self.rightAST evaluate];
-                double divisor = [exponantWrapper doubleValue];
-                r = divisor != NAN ? fmod(base, divisor) : NAN;
-                break;
-            }
-                
-            default:
-                break;
+    NSArray<MADValue *> *arguments = [self argumentValues];
+    double r = NAN;
+    switch ((SCFunctionTypeNumber)self.function) {
+        case SCFunctionTypeNumericPower: {
+            double exponent = arguments.count > 0 ? [arguments[0] doubleValue] : NAN;
+            r = isnan(exponent) ? NAN : pow(base, exponent);
+            break;
         }
-    } else {
-        r = NAN;
+        case SCFunctionTypeNumericCeiling:
+            r = ceil(base);
+            break;
+        case SCFunctionTypeNumericFloor:
+            r = floor(base);
+            break;
+        case SCFunctionTypeNumericTruncate:
+            r = trunc(base);
+            break;
+        case SCFunctionTypeNumericRound:
+            r = round(base);
+            break;
+        case SCFunctionTypeNumericModulus: {
+            double divisor = arguments.count > 0 ? [arguments[0] doubleValue] : NAN;
+            r = (isnan(divisor) || divisor == 0) ? NAN : fmod(base, divisor);
+            break;
+        }
+        default:
+            r = NAN;
+            break;
     }
+
     if (isnan(r)) {
-        result = [MADValue value:nil withType:SCVarableTypeNull];
-    } else {
-        result = [MADValue value:[NSNumber numberWithDouble:r]
-                        withType:SCVarableTypeDouble];
+        return [MADValue nullValue];
     }
-    return result;
+    return [MADValue value:[NSNumber numberWithDouble:r] withType:SCVarableTypeDouble];
 }
 
 - (MADValue *)evaluateString {
-    
-    NSString *rs;
-    switch ((SCFunctionTypeString)[self function]) {
-        
-        case SCFunctionTypeStringConcat:
-            rs = [[[self.leftAST evaluate] stringValue] stringByAppendingString:[[self.rightAST evaluate] stringValue]];
+    MADValue *receiver = [self.leftAST evaluate];
+    NSString *base = receiver != nil ? [receiver stringValue] : @"";
+    NSString *result;
+    switch ((SCFunctionTypeString)self.function) {
+        case SCFunctionTypeStringConcat: {
+            NSMutableString *concatenated = [NSMutableString stringWithString:base];
+            for (MADValue *argument in [self argumentValues]) {
+                [concatenated appendString:[argument stringValue]];
+            }
+            result = concatenated;
             break;
-        
+        }
         case SCFunctionTypeStringLower:
-            rs = [[[self.leftAST evaluate] stringValue] lowercaseString];
+            result = [base lowercaseString];
             break;
-
         case SCFunctionTypeStringUpper:
-            rs = [[[self.leftAST evaluate] stringValue] uppercaseString];
+            result = [base uppercaseString];
             break;
-            
         default:
-            rs = [[self.leftAST evaluate] stringValue];
+            result = base;
             break;
     }
-    return [MADValue value: rs
-                  withType: SCVarableTypeString];
+    return [MADValue value:result withType:SCVarableTypeString];
 }
 
 - (MADValue *)evaluateBoolean {
-    return nil;
+    return [MADValue nullValue];
 }
 
 + (MADValue *)uniaryMinus:(MADValue *)value {
-    NSNumber *um = [NSNumber numberWithDouble: -[value.value doubleValue]];
+    NSNumber *um = [NSNumber numberWithDouble:-[value doubleValue]];
     return [MADValue value:um withType:SCVarableTypeDouble];
 }
 

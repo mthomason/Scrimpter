@@ -11,7 +11,7 @@
 
 @interface MTAstNodeArithmetic ()
 
-@property (nonatomic, assign) SCArithmetic prodcure;
+@property (nonatomic, assign) SCArithmetic procedure;
 
 @end
 
@@ -20,7 +20,7 @@
 - (instancetype)initWithArithmeticProcedure:(SCArithmetic)procedure withValues:(MTPair *)values {
     self = [super initWithNodeType:SCNodeTypeArithmetic andValues:values];
     if (self) {
-        [self setProdcure:procedure];
+        [self setProcedure:procedure];
     }
     return self;
 }
@@ -28,10 +28,17 @@
 - (MADValue *)evaluate {
     MADValue *left = [self.leftAST evaluate];
     MADValue *right = [self.rightAST evaluate];
-    double leftValue = [[left value] doubleValue];
-    double rightValue = [[right value] doubleValue];
+    if (left == nil || right == nil ||
+        left.type == SCVarableTypeNull || right.type == SCVarableTypeNull) {
+        return [MADValue nullValue];
+    }
+    double leftValue = [left doubleValue];
+    double rightValue = [right doubleValue];
+    if (self.procedure == SCArithmeticDivide && rightValue == 0) {
+        return [MADValue nullValue];
+    }
     double result;
-    switch (self.prodcure) {
+    switch (self.procedure) {
         case SCArithmeticAdd:
             result = leftValue + rightValue;
             break;
@@ -59,7 +66,7 @@
 - (id)debugQuickLookObject {
     NSMutableString *description = [[NSMutableString alloc] init];
     [description appendFormat:@"********* MTAstNodeArithmetic *********\n"];
-    switch (self.prodcure) {
+    switch (self.procedure) {
         case SCArithmeticAdd:
             [description appendString:@"Add"];
             break;

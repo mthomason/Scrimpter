@@ -26,31 +26,45 @@
 }
 
 - (MADValue *)evaluate {
-    BOOL evalution;
     MADValue *left = [self.leftAST evaluate];
     MADValue *right = [self.rightAST evaluate];
-    
-    evalution = left.type == right.type;
-    
-    if (evalution) {    //If the types match...
-        
-        if (left.type == SCVarableTypeBoolean) {
-            evalution = [self compareBoolean:[[left value] boolValue] withBoolean:[[right value] boolValue]];
-            
-        } else if (left.type == SCVarableTypeDouble) {
-            evalution = [self compareDouble:[[left value] doubleValue] withDouble:[[right value] doubleValue]];
-            
-        } else if (left.type == SCVarableTypeString) {
-            evalution = [self compareString:[left value] withString:[right value]];
-            
-        } else {    //both are null
-            evalution = YES;
+    if (left == nil) {
+        left = [MADValue nullValue];
+    }
+    if (right == nil) {
+        right = [MADValue nullValue];
+    }
+
+    BOOL result;
+    if (left.type != right.type) {
+        /* Values of different types are never equal, and therefore always
+           satisfy !=.  Ordering comparisons are false. */
+        result = self.comparsonType == SCComparesonNotEqualTo;
+    } else {
+        switch (left.type) {
+            case SCVarableTypeBoolean:
+                result = [self compareBoolean:[left.value boolValue] withBoolean:[right.value boolValue]];
+                break;
+            case SCVarableTypeDouble:
+                result = [self compareDouble:[left.value doubleValue] withDouble:[right.value doubleValue]];
+                break;
+            case SCVarableTypeString:
+                result = [self compareString:left.value withString:right.value];
+                break;
+            case SCVarableTypeNull:
+                /* null == null, and equality also satisfies <= and >=. */
+                result = self.comparsonType == SCComparesonEqualTo ||
+                         self.comparsonType == SCComparesonLessThanOrEqualTo ||
+                         self.comparsonType == SCComparesonGreatThanOrEqualTo;
+                break;
+            default:
+                result = NO;
+                break;
         }
     }
-    
-    NSNumber *bv = [NSNumber numberWithBool:evalution];
-    return  [MADValue value:bv withType:SCVarableTypeBoolean];
 
+    NSNumber *bv = [NSNumber numberWithBool:result];
+    return [MADValue value:bv withType:SCVarableTypeBoolean];
 }
 
 - (bool)compareDouble:(double)dl withDouble:(double)dr {
@@ -86,6 +100,9 @@
 }
 
 - (bool)compareString:(NSString *)sl withString:(NSString *)sr {
+    if (sl == nil || sr == nil) {
+        return false;
+    }
     switch ([sl compare:sr]) {
         case NSOrderedAscending:    //sl < sr
             return self.comparsonType == SCComparesonLessThan ||

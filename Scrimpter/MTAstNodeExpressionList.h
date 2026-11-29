@@ -11,6 +11,9 @@
 
 @interface MTAstNodeExpressionList : MTAbstractSyntaxTree
 
+@property (nonatomic, readonly) MTAbstractSyntaxTree *expression;
+@property (nonatomic, readonly) MTAbstractSyntaxTree *expressionList;
+
 - (instancetype)initWithExpression:(MTAbstractSyntaxTree *)expression andList:(MTAbstractSyntaxTree *)list;
 
 @end

@@ -1,21 +1,37 @@
 //  Copyright © 2012-2026 Michael Thomason. SPDX-License-Identifier: MIT
 
 %{
-    
     #import <Foundation/Foundation.h>
     #import <MADDataStructures/MADDataStructures.h>
     #import "MADSymbol.h"
     #import "MADSymbolReference.h"
     #import "MTAbstractSyntaxTree.h"
+    #import "MTAstNodeArithmetic.h"
+    #import "MTAstNodeBoolValue.h"
+    #import "MTAstNodeComparson.h"
+    #import "MTAstNodeExpression.h"
+    #import "MTAstNodeExpressionList.h"
+    #import "MTAstNodeFlow.h"
+    #import "MTAstNodeFunctionCallEmbedded.h"
     #import "MTAstNodeFunctionCallEmbeddedUniaryMinus.h"
+    #import "MTAstNodeNumberValue.h"
+    #import "MTAstNodeResult.h"
+    #import "MTAstNodeStatement.h"
+    #import "MTAstNodeStatementList.h"
+    #import "MTAstNodeStringValue.h"
+    #import "MTAstNodeSymbolAsignNumber.h"
+    #import "MTAstNodeSymbolReference.h"
     #import "MADValue.h"
-    
+
     int yylex(void);
-    void yyerror(char *s, ...);
+    void yyerror(const char *s, ...);
     void sc_return(MTAbstractSyntaxTree *result);
-    double sc_control_if(bool expression, double list);
 
     MADSymbol *sc_symbol_for_key(NSString *symbol);
+
+    /* Set by the host when the script comes from a file.  The scanner also
+       uses it to fill in every token's location. */
+    char *filename = "embedded.scrimpt";
 
     MTAbstractSyntaxTree *nodeForArithmeticOfValues(SCArithmetic arithmeticType, MTAbstractSyntaxTree *leftValue, MTAbstractSyntaxTree *rightValue);
     MTAbstractSyntaxTree *nodeForComparsonOfValues(NSInteger comparsonType, MTAbstractSyntaxTree *leftValue, MTAbstractSyntaxTree *rightValue);
@@ -24,6 +40,7 @@
     MTAbstractSyntaxTree *nodeForAssigningValueToSymbol(MADSymbol *symbol, MTAbstractSyntaxTree *value);
     MTAbstractSyntaxTree *nodeForAssigningValueToSymbolReference(MADSymbolReference *symbolReference, MTAbstractSyntaxTree *value);
     MTAbstractSyntaxTree *nodeForIfThenStatement(MTAbstractSyntaxTree *expression, MTAbstractSyntaxTree *ifValue, MTAbstractSyntaxTree *thenValue);
+    MTAbstractSyntaxTree *nodeForLoop(MTAbstractSyntaxTree *list, MTAbstractSyntaxTree *condition);
 
     MTAstNodeFunctionCallEmbeddedUniaryMinus *nodeForUniaryMinus(MTAbstractSyntaxTree *value);
 
@@ -31,19 +48,18 @@
     MTAbstractSyntaxTree *nodeForStatement(MTAbstractSyntaxTree *statement);
     MTAbstractSyntaxTree *nodeForStatementAndList(MTAbstractSyntaxTree *statement, MTAbstractSyntaxTree *list);
     MTAbstractSyntaxTree *nodeForExpressionAndList(MTAbstractSyntaxTree *expression, MTAbstractSyntaxTree *list);
-    
+
     MTAbstractSyntaxTree *nodeForString(NSString *s);
     MTAbstractSyntaxTree *nodeForBool(bool b);
-    
+
     MTAbstractSyntaxTree *nodeForFunction(MTAbstractSyntaxTree *expression, NSString *functionIdentifier, MTAbstractSyntaxTree *expressionList);
 
     MTAbstractSyntaxTree *nodeForResult(MTAbstractSyntaxTree *expression);
-
 %}
 
 %code requires {
-    char *filename;
-    
+    extern char *filename;
+
     typedef struct YYLTYPE {
         NSInteger first_line;
         NSInteger first_column;
@@ -52,7 +68,7 @@
         char *filename;
     } YYLTYPE;
     # define YYLTYPE_IS_DECLARED 1
-    
+
     # define YYLLOC_DEFAULT(Current, Rhs, N) \
     do	\
         if (N) { \
@@ -67,11 +83,10 @@
             (Current).filename  = NULL; \
         } \
     while (0)
-    
+
     #define YY_LOCATION_PRINT(File, Loc) \
                 fprintf (File, "%d.%d-%d.%d", (Loc).first_line, (Loc).first_column, (Loc).last_line, (Loc).last_column)
 }
-
 
 %union {
     __unsafe_unretained MTAbstractSyntaxTree    *ast;
@@ -88,118 +103,110 @@
 }
 
 %locations
+%define parse.error verbose
 
 %token <fn> COMPARESON
-%token END_OF_LINE
-%token END_OF_FILE
 %token ERROR
 %token RETURN
 %token VARABLE
 %token <b> BOOLEAN
-%token <fuctname> FUNCT
 %token <strval> STRING
-
 %token IF ELSE WHILE DO LET
 
 %token <d> NUMBER
 %token <symref> IDENTIFIER
 
-%type <ast> list
-%type <ast> stmt
+%type <ast> list optlist stmt block exp optargs args
 
-%type <ast> exp explist
-%type <ast> expstr
-%type <ast> expnum
-%type <ast> expbool
-
-%type <ast> factor
-%type <ast> term
+/* Lowest to highest.  The grammar builds AST nodes only: evaluation happens
+   after parsing, in -[MTAbstractSyntaxTree evaluate]. */
+%left COMPARESON
+%left '+' '-'
+%left '*' '/'
+%precedence UMINUS
+%left '.'
 
 %start scrimpt
 
 %%
 
-scrimpt:                                        { sc_return(nil); YYACCEPT; }
-    | list                                      { sc_return($1); YYACCEPT; }
+scrimpt: %empty                                { sc_return(nil); YYACCEPT; }
+    | list                                     { sc_return($1); YYACCEPT; }
 ;
 
-list: stmt list                                 { $$ = nodeForStatementAndList(nodeForStatement($1), $2); }
-    | stmt                                      { $$ = nodeForStatement($1); }
+optlist: %empty                                { $$ = nil; }
+    | list                                     { $$ = $1; }
 ;
 
-stmt: IF exp '{' list '}'                       { $$ = nodeForIfThenStatement($2, $4, nil); }
-    | IF exp '{' list '}' ELSE '{' list '}'     { $$ = nodeForIfThenStatement($2, $4, $8); }
-    | WHILE exp DO list                         { while ($2) { $$ = $4; } }
-    | exp                                       { $$ = nodeForExpression($1); }
-    | VARABLE IDENTIFIER '=' exp ';'            { $$ = nodeForAssigningValueToSymbolReference($2, $4); }
-    | IDENTIFIER '=' exp ';'                    { $$ = nodeForAssigningValueToSymbolReference($1, $3); }
-    | RETURN exp ';'                            { $$ = nodeForResult($2); }
-    | ';'                                       { $$ = nil; }
+block: '{' optlist '}'                         { $$ = $2; }
 ;
 
-exp : expnum                                    { $$ = $1; }
-    | expbool                                   { $$ = $1; }
-    | ERROR                                     { YYABORT; }
-    | '(' exp ')'                               { $$ = nodeForExpression($2); }
-    | exp COMPARESON exp                        { $$ = nodeForComparsonOfValues($2, $1, $3); }
-    | exp '.' IDENTIFIER '(' ')'                { $$ = nodeForFunction($1, [$3 symbol], nil); }
-    | exp '.' IDENTIFIER '(' explist ')'        { $$ = nodeForFunction($1, [$3 symbol], $5); }
+list: stmt                                     { $$ = nodeForStatement($1); }
+    | stmt list                                { $$ = nodeForStatementAndList(nodeForStatement($1), $2); }
 ;
 
-explist: exp
-    | exp ',' explist                           { $$ = nodeForExpressionAndList(nodeForExpression($1), $3); }
-
-expbool: BOOLEAN                                { $$ = nodeForBool($1); }
+stmt: IF exp block                             { $$ = nodeForIfThenStatement($2, $3, nil); }
+    | IF exp block ELSE block                  { $$ = nodeForIfThenStatement($2, $3, $5); }
+    | WHILE exp DO block                       { $$ = nodeForLoop($4, $2); }
+    | VARABLE IDENTIFIER '=' exp ';'           { $$ = nodeForAssigningValueToSymbolReference($2, $4); }
+    | LET IDENTIFIER '=' exp ';'               { $$ = nodeForAssigningValueToSymbolReference($2, $4); }
+    | IDENTIFIER '=' exp ';'                   { $$ = nodeForAssigningValueToSymbolReference($1, $3); }
+    | RETURN exp ';'                           { $$ = nodeForResult($2); }
+    | exp ';'                                  { $$ = $1; }
+    | ';'                                      { $$ = nil; }
 ;
 
-expstr: STRING                                  { $$ = nodeForString($1); }
-    ;
-
-expnum : '(' expnum ')'                         { $$ = nodeForExpression($2); }
-    | factor                                    { $$ = nodeForExpression($1); }
-    | expnum COMPARESON factor                  { $$ = nodeForComparsonOfValues($2, $1, $3); }
-    | expnum '+' factor                         { $$ = nodeForArithmeticOfValues(SCArithmeticAdd, $1, $3); }
-    | expnum '-' factor                         { $$ = nodeForArithmeticOfValues(SCArithmeticSubtract, $1, $3); }
+exp: NUMBER                                    { $$ = nodeForNumber($1); }
+    | STRING                                   { $$ = nodeForString($1); }
+    | BOOLEAN                                  { $$ = nodeForBool($1); }
+    | IDENTIFIER                               { $$ = nodeForSymbolReference($1); }
+    | '(' exp ')'                              { $$ = $2; }
+    | exp '+' exp                              { $$ = nodeForArithmeticOfValues(SCArithmeticAdd, $1, $3); }
+    | exp '-' exp                              { $$ = nodeForArithmeticOfValues(SCArithmeticSubtract, $1, $3); }
+    | exp '*' exp                              { $$ = nodeForArithmeticOfValues(SCArithmeticMultiply, $1, $3); }
+    | exp '/' exp                              { $$ = nodeForArithmeticOfValues(SCArithmeticDivide, $1, $3); }
+    | exp COMPARESON exp                       { $$ = nodeForComparsonOfValues($2, $1, $3); }
+    | '-' exp %prec UMINUS                     { $$ = nodeForUniaryMinus($2); }
+    | '|' exp %prec UMINUS                     { $$ = nodeForUniaryMinus($2); }
+    | exp '.' IDENTIFIER '(' optargs ')'       { $$ = nodeForFunction($1, [$3 symbol], $5); }
 ;
 
-factor : term                                   { $$ = nodeForExpression($1); }
-    | factor '*' term                           { $$ = nodeForArithmeticOfValues(SCArithmeticMultiply, $1, $3); }
-    | factor '/' term                           { $$ = nodeForArithmeticOfValues(SCArithmeticDivide, $1, $3); }
+optargs: %empty                                { $$ = nil; }
+    | args                                     { $$ = $1; }
 ;
 
-term : NUMBER                                   { $$ = nodeForNumber($1); }
-    | STRING                                    { $$ = nodeForString($1); }
-    | IDENTIFIER                                { $$ = nodeForSymbolReference($1); }
-    | '|' term                                  { $$ = nodeForUniaryMinus($2); }
-    | '-' term                                  { $$ = nodeForUniaryMinus($2); }
-    | '(' expnum ')'                            { $$ = nodeForExpression($2); }
+args: exp                                      { $$ = $1; }
+    | exp ',' args                             { $$ = nodeForExpressionAndList($1, $3); }
 ;
 
 %%
 
 MTAbstractSyntaxTree *nodeForFunction(MTAbstractSyntaxTree *expression, NSString *functionIdentifier, MTAbstractSyntaxTree *expressionList) {
-    MTAbstractSyntaxTree *node = [[MTAbstractSyntaxTree alloc] initWithExpression:expression functionName:functionIdentifier andExpressionList:expressionList];
-    return node;
+    return [[MTAstNodeFunctionCallEmbedded alloc] initWithExpression:expression
+                                                        functionName:functionIdentifier
+                                                  andExpressionList:expressionList];
 }
 
 MTAbstractSyntaxTree *nodeForResult(MTAbstractSyntaxTree *expression) {
-    MTAbstractSyntaxTree *node = [[MTAbstractSyntaxTree alloc] initWithResult:expression];
-    return node;
+    return [[MTAstNodeResult alloc] initWithResult:expression];
 }
 
 MTAbstractSyntaxTree *nodeForStatement(MTAbstractSyntaxTree *statement) {
-    MTAbstractSyntaxTree *node = [[MTAbstractSyntaxTree alloc] initWithStatement:statement];
-    return node;
+    return [[MTAstNodeStatement alloc] initWithStatement:statement];
 }
 
 MTAbstractSyntaxTree *nodeForExpression(MTAbstractSyntaxTree *expression) {
-    MTAbstractSyntaxTree *node = [[MTAbstractSyntaxTree alloc] initWithExpression:expression];
-    return node;
+    return [[MTAstNodeExpression alloc] initWithExpression:expression];
 }
 
 MTAbstractSyntaxTree *nodeForIfThenStatement(MTAbstractSyntaxTree *expression, MTAbstractSyntaxTree *ifValue, MTAbstractSyntaxTree *thenValue) {
-    MTAbstractSyntaxTree *node = [[MTAbstractSyntaxTree alloc] initConditionalWithIfList:ifValue thenList:thenValue andCondition:expression];
-    return node;
+    return [[MTAstNodeFlow alloc] initConditionalWithIfList:ifValue
+                                                   thenList:thenValue
+                                               andCondition:expression];
+}
+
+MTAbstractSyntaxTree *nodeForLoop(MTAbstractSyntaxTree *list, MTAbstractSyntaxTree *condition) {
+    return [[MTAstNodeFlow alloc] initLoopWithList:list andCondition:condition];
 }
 
 MTAbstractSyntaxTree *nodeForAssigningValueToSymbolReference(MADSymbolReference *symbolReference, MTAbstractSyntaxTree *value) {
@@ -208,85 +215,62 @@ MTAbstractSyntaxTree *nodeForAssigningValueToSymbolReference(MADSymbolReference 
 }
 
 MTAbstractSyntaxTree *nodeForAssigningValueToSymbol(MADSymbol *symbol, MTAbstractSyntaxTree *value) {
-    MTAbstractSyntaxTree *result = [[MTAbstractSyntaxTree alloc] initWithSymbol:symbol andValue: value];
-    return result;
+    return [[MTAstNodeSymbolAsignNumber alloc] initWithSymbol:symbol andValue:value];
 }
 
 MTAbstractSyntaxTree *nodeForSymbolReference(MADSymbolReference *symbolReference) {
-    MTAbstractSyntaxTree *node = [[MTAbstractSyntaxTree alloc] initWithSymbolReference:symbolReference];
-    return node;
+    return [[MTAstNodeSymbolReference alloc] initWithSymbolReference:symbolReference];
 }
 
 MTAbstractSyntaxTree *nodeForNumber(double n) {
     NSNumber *dobj = [NSNumber numberWithDouble:n];
-    MTAbstractSyntaxTree *result = [[MTAbstractSyntaxTree alloc] initWithNumber:dobj];
-    return result;
+    return [[MTAstNodeNumberValue alloc] initWithNumber:dobj];
 }
 
 MTAbstractSyntaxTree *nodeForBool(bool b) {
-    MTAbstractSyntaxTree *result = [[MTAbstractSyntaxTree alloc] initWithBool:b];
-    return result;
+    return [[MTAstNodeBoolValue alloc] initWithBool:b];
 }
 
 MTAbstractSyntaxTree *nodeForString(NSString *s) {
-    MTAbstractSyntaxTree *result = [[MTAbstractSyntaxTree alloc] initWithString:s];
-    return result;
+    return [[MTAstNodeStringValue alloc] initWithString:s];
 }
 
 MTAstNodeFunctionCallEmbeddedUniaryMinus *nodeForUniaryMinus(MTAbstractSyntaxTree *value) {
-    MTAstNodeFunctionCallEmbeddedUniaryMinus *node = [[MTAstNodeFunctionCallEmbeddedUniaryMinus alloc] initWithValueForUniaryMinus:value];
-    return node;
+    return [[MTAstNodeFunctionCallEmbeddedUniaryMinus alloc] initWithValueForUniaryMinus:value];
 }
 
 MTAbstractSyntaxTree *nodeForArithmeticOfValues(SCArithmetic arithmeticType, MTAbstractSyntaxTree *leftValue, MTAbstractSyntaxTree *rightValue) {
-    MTPair *values = [MTPair pairWithLeft:leftValue andRight:rightValue];
-    MTAbstractSyntaxTree *result = [[MTAbstractSyntaxTree alloc] initWithArithmeticProcedure:arithmeticType withValues:values];
-    return result;
+    MTPair *values = [MTPair newPairWithLeft:leftValue andRight:rightValue];
+    return [[MTAstNodeArithmetic alloc] initWithArithmeticProcedure:arithmeticType withValues:values];
 }
 
 MTAbstractSyntaxTree *nodeForComparsonOfValues(NSInteger comparsonType, MTAbstractSyntaxTree *leftValue, MTAbstractSyntaxTree *rightValue) {
-    MTPair *values = [MTPair pairWithLeft:leftValue andRight:rightValue];
-    MTAbstractSyntaxTree *result = [[MTAbstractSyntaxTree alloc] initWithComparson:comparsonType ofValues:values];
-    return result;
+    MTPair *values = [MTPair newPairWithLeft:leftValue andRight:rightValue];
+    return [[MTAstNodeComparson alloc] initWithComparson:comparsonType ofValues:values];
 }
 
 MTAbstractSyntaxTree *nodeForStatementAndList(MTAbstractSyntaxTree *statement, MTAbstractSyntaxTree *list) {
-    MTAbstractSyntaxTree *node = [[MTAbstractSyntaxTree alloc] initWithStatement:statement andList:list];
-    return node;
+    return [[MTAstNodeStatementList alloc] initWithStatement:statement andList:list];
 }
 
 MTAbstractSyntaxTree *nodeForExpressionAndList(MTAbstractSyntaxTree *expression, MTAbstractSyntaxTree *list) {
-    MTAbstractSyntaxTree *node = [[MTAbstractSyntaxTree alloc] initWithExpression:expression andList:list];
-    return node;
+    return [[MTAstNodeExpressionList alloc] initWithExpression:expression andList:list];
 }
 
 void sc_return(MTAbstractSyntaxTree *value) {
-    if (Scrimpted) {
-        id result;
-        if (value == nil) {
-            result = nil;
-        } else {
-            MADValue *mv = [value evaluate];
-            if (mv) {
-                result = [mv value];
-            } else {
-                result = nil;
-            }
+    if (!Scrimpted) {
+        return;
+    }
+    id result = nil;
+    if (value != nil) {
+        MADValue *mv = [value evaluate];
+        /* A script's result is its explicit `return` value.  A bare
+           expression statement is evaluated but does not become the result. */
+        if (mv != nil && mv.type == SCVarableTypeReturn) {
+            result = [mv.value value];
         }
-        Scrimpted(YES, result, nil);
     }
-}
-
-void
-lyyerror(YYLTYPE t, char *s, ...) {
-    va_list ap;
-    va_start(ap, s);
-    if (yylloc.first_line) {
-        fprintf(stderr, "%ld.%ld-%ld.%ld: error: ", (long)t.first_line, (long)t.first_column, (long)t.last_line, (long)t.last_column);
-    }
-    vfprintf(stderr, s, ap);
-    fprintf(stderr, "\n");
-    va_end(ap);
+    Scrimpted(YES, result, nil);
 }
 
 MADSymbol *sc_symbol_for_key(NSString *symbol) {

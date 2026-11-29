@@ -9,6 +9,7 @@
 #import "MTAstNodeSymbolAsignNumber.h"
 #import "MTAbstractSyntaxTree.h"
 #import "MADSymbol.h"
+#import "MADValue.h"
 
 @interface MTAstNodeSymbolAsignNumber ()
 
@@ -20,7 +21,7 @@
 
 - (instancetype)initWithSymbol:(MADSymbol *)symbol andValue:(MTAbstractSyntaxTree *)value {
     MTPair *values = [[MTPair alloc] initWithLeft:nil andRight:value];
-    self = [[MTAstNodeSymbolAsignNumber alloc] initWithNodeType:SCNodeTypeAssignemnt andValues:values];
+    self = [super initWithNodeType:SCNodeTypeAssignemnt andValues:values];
     if (self) {
         self.symbol = symbol;
     }
@@ -32,9 +33,12 @@
 }
 
 - (MADValue *)evaluate {
-    MADValue *result = [[self value] evaluate];
+    MADValue *result = [[self value] evaluate] ?: [MADValue nullValue];
+    if (self.symbol == nil) {
+        return result;
+    }
     [self.symbol setMvalue:result];
-    return [self.symbol mvalue];
+    return result;
 }
 
 - (MTAbstractSyntaxTree *)value {

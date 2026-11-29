@@ -59,52 +59,10 @@ typedef NS_ENUM(NSInteger, SCArithmetic) {
 - (id)initWithNodeType:(SCNodeType)type andValues:(MTPair *)values;
 - (MADValue *)evaluate;
 
-
-//MTAstNodeFlow
-- (instancetype)initConditionalWithIfList:(MTAbstractSyntaxTree *)iflist thenList:(MTAbstractSyntaxTree *)thenlist andCondition:(MTAbstractSyntaxTree *)condition;
-- (instancetype)initLoopWithList:(MTAbstractSyntaxTree *)list andCondition:(MTAbstractSyntaxTree *)condition;
-
-//MTAstArithmetic
-- (instancetype)initWithArithmeticProcedure:(SCArithmetic)procedure withValues:(MTPair *)values;
-
-//MTAstNodeComparson
-- (instancetype)initWithComparson:(SCCompareson)comparson ofValues:(MTPair *)values;
-
-//MTAstNodeNumberValue
-- (instancetype)initWithNumber:(NSNumber *)number;
-
-//MTAstNodeStringValue
-- (instancetype)initWithString:(NSString *)string;
-
-//MTAstNodeBoolValue
-- (instancetype)initWithBool:(bool)b;
-
-//MTAstNodeSymbolReference
-- (instancetype)initWithSymbolReference:(MADSymbolReference *)symbol;
-
-//MTAstNodeResult
-- (instancetype)initWithResult:(MTAbstractSyntaxTree *)expression;
-
-//MTAstNodeSymbolAsignNumber
-- (instancetype)initWithSymbol:(MADSymbol *)symbol andValue:(MTAbstractSyntaxTree *)value;
-
-//MTAstNodeExpression
-- (instancetype)initWithExpression:(MTAbstractSyntaxTree *)node;
-
-//MTAstNodeStatement
-- (instancetype)initWithStatement:(MTAbstractSyntaxTree *)node;
-
-//MTAstNodeStatementList
-- (instancetype)initWithStatement:(MTAbstractSyntaxTree *)statement andList:(MTAbstractSyntaxTree *)list;
-
-//MTAstNodeExpressionList
-- (instancetype)initWithExpression:(MTAbstractSyntaxTree *)expression andList:(MTAbstractSyntaxTree *)list;
-
-//MTAstNodeFunctionCallEmbedded
-- (instancetype)initWithExpression:(MTAbstractSyntaxTree *)expression functionName:(NSString *)functionName andExpressionList:(MTAbstractSyntaxTree *)expressionList;
-
-//MTAstNodeFunctionCallEmbeddedUniaryMinus
-- (instancetype)initWithValueForUniaryMinus:(MTAbstractSyntaxTree *)value;
+/* Keeps the node alive for the duration of the active run.  Bison's union
+   stores AST pointers without retaining them, so each node registers itself
+   with the run's node arena as it is created. */
+- (void)registerWithActiveRun;
 
 @end
 
